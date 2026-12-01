@@ -105,6 +105,19 @@ scripts/build_release.sh v0.9.0-beta
 
 This makes `dist/PirateCove-v0.9.0-beta.zip` from the tagged commit, so only committed files go in.
 
+## Deploying to AWS Elastic Beanstalk
+
+```bash
+git fetch origin
+scripts/build_eb_bundle.sh origin/main
+```
+
+Upload the `dist/eb-<commit>.zip` it makes in Elastic Beanstalk > **Upload and deploy**.
+
+Don't upload GitHub's "Download ZIP" file or the release zip. Both put the project inside a folder, Elastic Beanstalk can't find the `Procfile`, and the whole site returns 502.
+
+Secrets (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `SECRET_KEY`, `STRIPE_SECRET_KEY`, `SMTP_*`) are set in Elastic Beanstalk > Configuration > Environment properties, never in the repo.
+
 ---
 
 ## Team
