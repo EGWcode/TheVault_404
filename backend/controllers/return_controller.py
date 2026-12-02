@@ -12,19 +12,29 @@ returns_bp = Blueprint("returns_bp", __name__)
 
 
 def get_current_user():
-    header_user_id = request.headers.get("X-User-Id")
-    header_role = request.headers.get("X-User-Role", session.get("role", "user"))
 
-    if header_user_id:
-        try:
-            return {"id": int(header_user_id), "role": header_role}
-        except Exception:
+    # Require a valid authenticated Flask session.
+    if not session.get("user"):
+        return None
+
+    user_id = session.get("user_id")
+
+    if user_id is None:
+        return None
+
+    try:
+        user_id = int(user_id)
+
+        if user_id <= 0:
             return None
 
-    if session.get("user_id"):
-        return {"id": int(session["user_id"]), "role": session.get("role", "user")}
+        return {
+            "id": user_id,
+            "role": session.get("role", "user")
+        }
 
-    return None
+    except (ValueError, TypeError):
+        return None
 
 
 @returns_bp.get("/returns")
@@ -49,6 +59,19 @@ def submit_return():
         file = request.files["damage_image"]
         if not file.filename.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".webp")):
             return jsonify({"error": "Damage image must be PNG, JPG, JPEG, GIF, or WebP."}), 400
+ #Tykeara H: checked the file's real type by its first bytes.
+        header = file.stream.read(12)
+        file.stream.seek(0)
+        is_image = (
+            header.startswith(b"\x89PNG\r\n\x1a\n")
+            or header.startswith(b"\xff\xd8\xff")
+            or header.startswith(b"GIF8")
+            or (header.startswith(b"RIFF") and header[8:12] == b"WEBP")
+        )
+        if not is_image:
+            return jsonify({"error": "Damage image must be PNG, JPG, JPEG, GIF, or WebP."}), 400
+
+        
 
         damage_image_url = upload_image_to_s3(file, folder="returns/damage")
         if not damage_image_url:
@@ -57,8 +80,11 @@ def submit_return():
     try:
         created = create_return_service(current_user, data, damage_image_url=damage_image_url)
         return jsonify(created), 201
-    except Exception as e:
+    except ValueError as e:
         message = str(e)
         if "unauthorized" in message.lower():
             return jsonify({"error": message}), 401
         return jsonify({"error": message}), 400
+    except Exception as e:
+        print(e)
+        return jsonify({"error": "Something went wrong. Please try again."}), 500
