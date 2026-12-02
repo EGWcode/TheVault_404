@@ -7,6 +7,7 @@ import time
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'backend'))) 
 
 from controllers.listing_controller import listing_bp
+from controllers.search_controller import search_bp  # Added by Nicco Hill 12/2/2026 - search bar suggestions
 from controllers.storefront_controller import storefront_bp, storefront_pages_bp 
 from controllers.purchase_controller import purchase_bp
 from controllers.wishlist_controller import wishlist_bp
@@ -192,6 +193,7 @@ def create_app():
     app.register_blueprint(ratings_bp)  # Added by Anthony Jackson 10/21/26 - storefront ratings
     app.register_blueprint(profile_bp)  # Added by Anthony Jackson 10/21/26 - optional user profile
     app.register_blueprint(usersettings_bp)  # Added by Jaylen Belle 11/12/2026 - account settings
+    app.register_blueprint(search_bp)  # Added by Nicco Hill 12/2/2026 - /api/search/suggest
     
 
     @app.get("/health")

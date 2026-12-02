@@ -62,6 +62,48 @@ body {
 .cove-header .search-wrap {
     flex: 1;
     min-width: 0;
+    position: relative; /* the suggestions dropdown sits right under the box */
+}
+
+/* Search suggestions dropdown (search_suggest.js) - Nicco Hill 12/2/2026
+   Square corners and the same 2px white border as the search box, so it reads as part of it. */
+.search-suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 15; /* above the page, below the side menu (20) and its overlay */
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-top: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.search-suggestion {
+    padding: 14px 20px 11px;
+    color: #1c1a6e;
+    font-size: 1.2rem;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.search-suggestion + .search-suggestion {
+    border-top: 1px solid rgba(28, 26, 110, 0.12);
+}
+
+.search-suggestion strong {
+    font-weight: 700;
+}
+
+.search-suggestion:hover,
+.search-suggestion.active {
+    background: #1c1a6e;
+    color: #ffffff;
 }
 
 .cove-header .search-input {

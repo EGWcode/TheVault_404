@@ -195,7 +195,11 @@ function getVisibleStorefronts() {
   const query = browseState.query.toLowerCase();
   const category = browseState.category.toLowerCase();
   return storefronts.filter(store => {
-    const matchesQuery = !query || store.name.toLowerCase().includes(query);
+    // a store matches if its name OR one of its listings matches (Nicco Hill 12/2/2026),
+    // so picking a listing title from the search suggestions finds the store that sells it
+    const matchesQuery = !query
+      || store.name.toLowerCase().includes(query)
+      || store.listingTitles.some(title => title.toLowerCase().includes(query));
     const matchesCategory = !category || store.categories.some(c => c.toLowerCase() === category);
     return matchesQuery && matchesCategory;
   });
@@ -318,6 +322,7 @@ async function fetchStorefronts() {
               .map(category => category.trim())
               .filter(Boolean),
         items: store.item_count || 0,
+        listingTitles: Array.isArray(store.listing_titles) ? store.listing_titles : [],
         logo: store.logo_url || null,
         images: previewImages.length > 0 ? previewImages : (store.banner_url ? [store.banner_url] : [])
       };

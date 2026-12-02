@@ -332,7 +332,10 @@ def get_active_storefronts():
                s.banner_url, s.contact_info,
                s.preview_image_1, s.preview_image_2, s.preview_image_3, s.preview_image_4,
                s.categories, s.is_active, s.created_at, s.updated_at,
-               COUNT(l.id) AS item_count
+               COUNT(l.id) AS item_count,
+               -- titles of the store's live listings, so the search bar can find a store
+               -- by what it sells, not just its name (Nicco Hill 12/2/2026)
+               COALESCE(ARRAY_AGG(l.title ORDER BY l.title) FILTER (WHERE l.id IS NOT NULL), '{}') AS listing_titles
         FROM storefronts s
         LEFT JOIN listings l ON l.storefront_id = s.id AND l.status NOT IN ('DELETED', 'INACTIVE')
         WHERE s.is_active = TRUE
@@ -365,6 +368,7 @@ def get_active_storefronts():
             "created_at": row[13],
             "updated_at": row[14],
             "item_count": row[15],
+            "listing_titles": row[16],
         })
 
     return storefronts
