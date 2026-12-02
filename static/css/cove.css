@@ -13,16 +13,16 @@ Load after the page's own stylesheet.
 
 /* background */
 
+/* Updated by Nicco Hill 12/2/2026: one solid blue instead of the light-to-navy
+   gradient and cloud overlay. The small dots are kept. */
 body {
-    background-color: #1c1a6e;
+    background-color: #2765dc;
     background-image:
-        url("/static/images/cove_caustics.svg"),
         radial-gradient(circle, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.6px),
-        radial-gradient(circle, rgba(255, 255, 255, 0.14) 0 1.2px, transparent 2px),
-        linear-gradient(to bottom, #2b8cff 0%, #2765dc 22%, #2443b9 55%, #1c1a6e 100%);
-    background-size: 100% 520px, 190px 210px, 330px 290px, 100% 100%;
-    background-position: top center, 37px 61px, 120px 15px, top left;
-    background-repeat: no-repeat, repeat, repeat, no-repeat;
+        radial-gradient(circle, rgba(255, 255, 255, 0.14) 0 1.2px, transparent 2px);
+    background-size: 190px 210px, 330px 290px;
+    background-position: 37px 61px, 120px 15px;
+    background-repeat: repeat, repeat;
     background-attachment: fixed;
     color: white;
     font-family: 'League Spartan', Arial, Helvetica, sans-serif;
@@ -297,7 +297,7 @@ body {
     visibility: hidden;
     width: 300px;
     height: 100vh;
-    background: linear-gradient(to bottom, #2b8cff 0%, #2443b9 55%, #1c1a6e 100%);
+    background: #2765dc; /* solid, same as the page (Nicco Hill 12/2/2026) */
     border-left: 2px solid white;
     box-shadow: -6px 0 24px rgba(0, 0, 0, 0.35);
     padding: 30px 22px 24px 22px;
