@@ -2,6 +2,7 @@
 #Edited by Tykeara Hammond 10/13/2026
 #Register user and validate login
 from utils.auth_utils import hash_password, verify_password
+from config.db import open_db
 import re
 class AuthService:
     def register_user(self, username, password, email, db_conn): #Stores a user's unique ID, username, password, and email into the database
@@ -63,3 +64,31 @@ class AuthService:
             db_conn.commit()
         except Exception as e:
             print(f"Service Error: Could not clear cart: {e}")
+
+    # ---------- Account lookups (moved here from auth_controller.py by Nicco Hill 12/2/2026) ----------
+
+    def get_user_id(self, db_conn, username):
+        """The users.id for a username, or None if there's no such user."""
+        cur = db_conn.cursor()
+        cur.execute("SELECT id FROM users WHERE username = %s", (username,))
+        row = cur.fetchone()
+        cur.close()
+        return row[0] if row else None
+
+    def get_user_summary(self, username):
+        """{"id", "username", "role"} for the logged-in user's pages, or None."""
+        with open_db() as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT id, username, role FROM users WHERE username = %s", (username,))
+            row = cur.fetchone()
+        if not row:
+            return None
+        return {"id": row[0], "username": row[1], "role": row[2]}
+
+    def find_username_by_email(self, email):
+        """The username registered to an email (any capitalization), or None."""
+        with open_db() as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT username FROM users WHERE LOWER(email) = LOWER(%s)", (email,))
+            row = cur.fetchone()
+        return row[0] if row else None

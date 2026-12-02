@@ -7,34 +7,9 @@ Routes for the returns page and return request submission.
 from flask import Blueprint, jsonify, render_template, request, redirect, url_for, session
 
 from services.return_service import create_return_service
+from utils.session_user import get_current_user  # shared session-only login check (Nicco Hill 12/2/2026)
 
 returns_bp = Blueprint("returns_bp", __name__)
-
-
-def get_current_user():
-
-    # Require a valid authenticated Flask session.
-    if not session.get("user"):
-        return None
-
-    user_id = session.get("user_id")
-
-    if user_id is None:
-        return None
-
-    try:
-        user_id = int(user_id)
-
-        if user_id <= 0:
-            return None
-
-        return {
-            "id": user_id,
-            "role": session.get("role", "user")
-        }
-
-    except (ValueError, TypeError):
-        return None
 
 
 @returns_bp.get("/returns")

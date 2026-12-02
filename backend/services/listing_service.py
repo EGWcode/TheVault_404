@@ -95,6 +95,61 @@ def _assert_can_manage_storefront(current_user, storefront):
 
 
 # ________________________________________________________
+# SHARED LISTING RULES
+# Used by both create_listing_service and update_listing_service, so a rule
+# only has to be changed in one place. (Pulled out by Nicco Hill 12/2/2026;
+# the rules and messages are unchanged.)
+# ________________________________________________________
+
+def _check_price(price):
+    """Price must be a number, 0 or more. Returns it as a float."""
+    try:
+        price = float(price)
+    except Exception:
+        raise Exception("price must be a number.")
+    if price < 0:
+        raise Exception("price cannot be negative.")
+    return price
+
+
+def _check_quantity(quantity, fulfillment_type, made_to_order):
+    """How much stock to save, following the fulfillment rules:
+
+    - PREORDER: no stock is tracked, so it's always None.
+    - Made to order: stock is optional; anything missing or unreadable counts as 0.
+    - IN_STOCK: stock is required and must be a whole number, 0 or more.
+    """
+    if fulfillment_type == "PREORDER":
+        return None
+
+    if made_to_order:
+        try:
+            quantity = int(quantity) if quantity is not None else 0
+        except Exception:
+            quantity = 0
+    else:
+        if quantity is None:
+            raise Exception("quantity_on_hand is required for IN_STOCK listings.")
+        try:
+            quantity = int(quantity)
+        except Exception:
+            raise Exception("quantity_on_hand must be an integer.")
+
+    if quantity < 0:
+        raise Exception("quantity_on_hand cannot be negative.")
+    return quantity
+
+
+def _sizes_as_text(sizes):
+    """The sizes column stores text, so a list like ["S", "M"] is saved as JSON. None stays None."""
+    if sizes is None or isinstance(sizes, str):
+        return sizes
+    if isinstance(sizes, list):
+        return json.dumps(sizes)
+    raise Exception("sizes_available must be a list or string.")
+
+
+# ________________________________________________________
 # LISTING SERVICES
 # ________________________________________________________
 
@@ -121,15 +176,9 @@ def create_listing_service(current_user, storefront_id, data):
     if title is None or str(title).strip() == "":
         raise Exception("title is required.")
 
-    price = data.get("price")
-    if price is None:
+    if data.get("price") is None:
         raise Exception("price is required.")
-    try:
-        price = float(price)
-    except Exception:
-        raise Exception("price must be a number.")
-    if price < 0:
-        raise Exception("price cannot be negative.")
+    price = _check_price(data["price"])
 
     fulfillment_type = data.get("fulfillment_type")
     if fulfillment_type not in ["IN_STOCK", "PREORDER"]:
@@ -137,34 +186,8 @@ def create_listing_service(current_user, storefront_id, data):
 
     is_made_to_order = bool(data.get("is_made_to_order", False))
 
-    quantity_on_hand = data.get("quantity_on_hand")
-    if fulfillment_type == "PREORDER":
-        quantity_on_hand = None
-    elif is_made_to_order:
-        # Made-to-order listings do not require inventory — default to 0 if omitted
-        try:
-            quantity_on_hand = int(quantity_on_hand) if quantity_on_hand is not None else 0
-        except Exception:
-            quantity_on_hand = 0
-        if quantity_on_hand < 0:
-            raise Exception("quantity_on_hand cannot be negative.")
-    else:
-        if quantity_on_hand is None:
-            raise Exception("quantity_on_hand is required for IN_STOCK listings.")
-        try:
-            quantity_on_hand = int(quantity_on_hand)
-        except Exception:
-            raise Exception("quantity_on_hand must be an integer.")
-        if quantity_on_hand < 0:
-            raise Exception("quantity_on_hand cannot be negative.")
-
-    # sizes_available (display/list) can be stored as JSON string
-    sizes_available = data.get("sizes_available")
-    if sizes_available is not None:
-        if isinstance(sizes_available, list):
-            sizes_available = json.dumps(sizes_available)
-        elif not isinstance(sizes_available, str):
-            raise Exception("sizes_available must be a list or string.")
+    quantity_on_hand = _check_quantity(data.get("quantity_on_hand"), fulfillment_type, is_made_to_order)
+    sizes_available = _sizes_as_text(data.get("sizes_available"))
 
     status = (data.get("status") or "ACTIVE").strip()
 
@@ -237,33 +260,10 @@ def update_listing_service(current_user, listing_id, data):
 
     effective_mto = is_made_to_order if is_made_to_order is not None else listing.get("is_made_to_order", False)
 
-    quantity_on_hand = data.get("quantity_on_hand", listing["quantity_on_hand"])
-    if fulfillment_type == "PREORDER":
-        quantity_on_hand = None
-    elif effective_mto:
-        try:
-            quantity_on_hand = int(quantity_on_hand) if quantity_on_hand is not None else 0
-        except Exception:
-            quantity_on_hand = 0
-        if quantity_on_hand < 0:
-            raise Exception("quantity_on_hand cannot be negative.")
-    else:
-        if quantity_on_hand is None:
-            raise Exception("quantity_on_hand is required for IN_STOCK listings.")
-        try:
-            quantity_on_hand = int(quantity_on_hand)
-        except Exception:
-            raise Exception("quantity_on_hand must be an integer.")
-        if quantity_on_hand < 0:
-            raise Exception("quantity_on_hand cannot be negative.")
-
-    sizes_available = None
-    if "sizes_available" in data:
-        sizes_available = data.get("sizes_available")
-        if isinstance(sizes_available, list):
-            sizes_available = json.dumps(sizes_available)
-        elif sizes_available is not None and not isinstance(sizes_available, str):
-            raise Exception("sizes_available must be a list or string.")
+    quantity_on_hand = _check_quantity(
+        data.get("quantity_on_hand", listing["quantity_on_hand"]), fulfillment_type, effective_mto
+    )
+    sizes_available = _sizes_as_text(data.get("sizes_available"))  # None = leave sizes unchanged
 
     title = data.get("title")
     if title is not None:
@@ -273,12 +273,7 @@ def update_listing_service(current_user, listing_id, data):
 
     price = data.get("price")
     if price is not None:
-        try:
-            price = float(price)
-        except Exception:
-            raise Exception("price must be a number.")
-        if price < 0:
-            raise Exception("price cannot be negative.")
+        price = _check_price(price)
 
     status = data.get("status")
     if status is not None:
@@ -289,7 +284,7 @@ def update_listing_service(current_user, listing_id, data):
 
     return update_listing(
         listing_id=listing_id,
-        title=title if title is not None else None,
+        title=title,
         description=data.get("description"),
         price=price,
         fulfillment_type=fulfillment_type,

@@ -7,8 +7,11 @@
 #   - DATABASE_URL is supported too (it wins if it is set).
 #   - is_local_host() tells scripts when it is safe to create a database or add demo data.
 #   - No longer prints "Connected to AWS RDS" on every single connection.
+# Updated by Nicco Hill - 12/2/2026: added open_db(), a with-block that always closes the connection.
 
 import os
+from contextlib import contextmanager
+
 import psycopg2
 from dotenv import load_dotenv
 
@@ -108,3 +111,27 @@ def get_connection():
     except Exception as e:
         print(f"Database connection error: {e}")
         return None
+
+
+@contextmanager
+def open_db():
+    """Open a connection for a with-block, and always clean up afterwards.
+
+        with open_db() as conn:
+            cur = conn.cursor()
+            cur.execute(...)
+
+    - If the block finishes normally, the changes are saved (commit).
+    - If anything goes wrong, the changes are undone (rollback) and the error is passed on.
+    - Either way the connection is closed, so a crash can't leave connections open.
+    Raises psycopg2.Error if the database can't be reached.
+    """
+    conn = connect()
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()

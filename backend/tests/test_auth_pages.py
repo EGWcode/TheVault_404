@@ -4,6 +4,7 @@
 # Checks that errors show on the styled page (not a plain white page), the typed username
 # stays filled in, and the moving waves + ship are on each page.
 # The database and AuthService are faked, so these tests never touch real data.
+# Updated by Nicco Hill 12/2/2026: the user id now comes from AuthService.get_user_id().
 
 import os
 import sys
@@ -86,7 +87,7 @@ def test_login_database_down_shows_error_on_page(client, fake_service):
 def test_login_success_redirects_to_listings(client, fake_conn, fake_service):
     fake_service.validate_login.return_value = (True, "user")
     fake_service.get_user_cart.return_value = []
-    fake_conn.cursor.return_value.fetchone.return_value = (3,)
+    fake_service.get_user_id.return_value = 3
 
     res = client.post("/auth/login", data={"username": "demo_buyer", "password": "DemoPass123"})
 
@@ -100,7 +101,7 @@ def test_login_success_redirects_to_listings(client, fake_conn, fake_service):
 def test_login_admin_role_redirects_to_dashboard(client, fake_conn, fake_service):
     fake_service.validate_login.return_value = (True, "admin")
     fake_service.get_user_cart.return_value = []
-    fake_conn.cursor.return_value.fetchone.return_value = (1,)
+    fake_service.get_user_id.return_value = 1
 
     res = client.post("/auth/login", data={"username": "boss", "password": "pw"})
 

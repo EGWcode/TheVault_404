@@ -18,7 +18,7 @@ Functions:
 - return JSON responses
 """
 
-from flask import Blueprint, request, jsonify, render_template, session
+from flask import Blueprint, request, jsonify, render_template, session, redirect, url_for
 
 from services.storefront_service import (
     create_storefront_service,
@@ -29,6 +29,7 @@ from services.storefront_service import (
 )
 
 from models.storefront_model import get_active_storefronts, get_storefront_by_id  # Updated by Day E 3/22/26
+from utils.session_user import get_current_user, not_logged_in
 
 # API blueprint
 storefront_bp = Blueprint("storefront_bp", __name__, url_prefix="/api/storefronts")
@@ -38,32 +39,8 @@ storefront_pages_bp = Blueprint("storefront_pages_bp", __name__)
 
 
 
-# SECURITY ENHANCEMENT: Secure Storefront Authentication
-# Added by Nicholas Smith - 11/13/2026
-
-def get_current_user():
-    if not session.get("user"):
-        return None
-
-    user_id = session.get("user_id")
-
-    if user_id is None:
-        return None
-
-    try:
-        user_id = int(user_id)
-
-        if user_id <= 0:
-            return None
-
-        return {
-            "id": user_id,
-            "role": session.get("role", "user")
-        }
-
-    except (TypeError, ValueError):
-        return None
-
+# Who is logged in: shared helper (Nicholas Smith's session-only check, moved to
+# utils/session_user.py by Nicco Hill 12/2/2026 so all controllers use the same one).
 
 
 #_________________________________________________________
@@ -92,7 +69,6 @@ def storefront_view_page(storefront_id):
 
 @storefront_pages_bp.route("/listings/create")
 def create_listing_page():
-    from flask import session, redirect, url_for
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
     return render_template("create_listing.html")
@@ -137,7 +113,7 @@ def get_storefront_by_id_route(storefront_id):
 def create_storefront_route():
     current_user = get_current_user()
     if current_user is None:
-        return jsonify({"error": "Unauthorized: missing/invalid X-User-Id"}), 401
+        return not_logged_in()
 
     data = request.get_json(silent=True) or {}
 
@@ -157,7 +133,7 @@ def create_storefront_route():
 def get_my_storefront_route():
     current_user = get_current_user()
     if current_user is None:
-        return jsonify({"error": "Unauthorized: missing/invalid X-User-Id"}), 401
+        return not_logged_in()
 
     try:
         storefront = get_my_storefront_service(current_user)
@@ -174,7 +150,7 @@ def get_my_storefront_route():
 def update_storefront_route(storefront_id):
     current_user = get_current_user()
     if current_user is None:
-        return jsonify({"error": "Unauthorized: missing/invalid X-User-Id"}), 401
+        return not_logged_in()
 
     data = request.get_json(silent=True) or {}
 
@@ -196,7 +172,7 @@ def update_storefront_route(storefront_id):
 def deactivate_storefront_route(storefront_id):
     current_user = get_current_user()
     if current_user is None:
-        return jsonify({"error": "Unauthorized: missing/invalid X-User-Id"}), 401
+        return not_logged_in()
 
     try:
         updated = deactivate_storefront_service(current_user, storefront_id)
@@ -216,7 +192,7 @@ def deactivate_storefront_route(storefront_id):
 def reactivate_storefront_route(storefront_id):
     current_user = get_current_user()
     if current_user is None:
-        return jsonify({"error": "Unauthorized: missing/invalid X-User-Id"}), 401
+        return not_logged_in()
 
     try:
         updated = reactivate_storefront_service(current_user, storefront_id)
@@ -232,7 +208,6 @@ def reactivate_storefront_route(storefront_id):
 # Added by Day E 4/9/26 - My Storefront dashboard page
 @storefront_pages_bp.route("/storefronts/dashboard")
 def my_storefront_dashboard():
-    from flask import session, redirect, url_for
     if not session.get("user"):
         return redirect(url_for("auth.login"))
     return render_template("my_storefront.html")
@@ -240,7 +215,6 @@ def my_storefront_dashboard():
 
 @storefront_pages_bp.route("/storefronts/<int:storefront_id>/edit")
 def edit_storefront_page(storefront_id):
-    from flask import session, redirect, url_for
     if not session.get("user"):
         return redirect(url_for("auth.login"))
     return render_template("edit_storefront.html", storefront_id=storefront_id)
@@ -248,7 +222,6 @@ def edit_storefront_page(storefront_id):
 
 @storefront_pages_bp.route("/listings/<int:listing_id>/edit")
 def edit_listing_page(listing_id):
-    from flask import session, redirect, url_for
     if not session.get("user"):
         return redirect(url_for("auth.login"))
     return render_template("edit_listing.html", listing_id=listing_id)
@@ -257,6 +230,10 @@ def edit_listing_page(listing_id):
 @storefront_bp.post("/upload-image")
 def upload_storefront_image():
     from utils.s3 import upload_image_to_s3
+
+    # Only logged-in users can upload (before 12/2/2026 anyone could fill the bucket) - Nicco Hill
+    if get_current_user() is None:
+        return not_logged_in()
 
     if "file" not in request.files:
         return jsonify({"error": "No file provided"}), 400

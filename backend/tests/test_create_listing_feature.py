@@ -8,8 +8,9 @@
 #   - Added form validation tests (CL-04 to CL-08) for the checks that now run
 #     BEFORE any image is uploaded, and checked nothing is saved when they fail.
 #
-# Note: the listing API still identifies the user by X-User-Id header, so these
-# tests send it. See the listing_controller.py get_current_user() TODO.
+# Updated by Nicco Hill 12/2/2026: the listing API now only trusts the login session
+# (Nicholas Smith's security fix), so the tests log in with log_in() instead of sending
+# an X-User-Id header. Added CL-10 and CL-11 for that.
 #
 # Run: python -m pytest backend/tests/test_create_listing_feature.py -v
 
@@ -28,7 +29,7 @@ for path in (PROJECT_ROOT, BACKEND_ROOT):
 
 from app import create_app
 from backend.config.db import get_connection
-from backend.tests.fixture_helpers import DemoFixtures
+from backend.tests.fixture_helpers import DemoFixtures, log_in, log_out
 
 UPLOAD_DIR = os.path.join(PROJECT_ROOT, "static", "uploads", "listings")
 
@@ -56,6 +57,7 @@ class TestCreateListingFeature(unittest.TestCase):
 
     def setUp(self):
         self.uploads_before = self._list_uploads()
+        log_in(self.client, self.seller)
 
     def tearDown(self):
         # Remove any image files this test uploaded locally
@@ -65,9 +67,6 @@ class TestCreateListingFeature(unittest.TestCase):
     @staticmethod
     def _list_uploads():
         return set(os.listdir(UPLOAD_DIR)) if os.path.isdir(UPLOAD_DIR) else set()
-
-    def _auth_headers(self):
-        return {"X-User-Id": str(self.user_id)}
 
     def _listing_count(self):
         return self.data.count("SELECT COUNT(*) FROM listings WHERE storefront_id = %s", (self.storefront_id,))
@@ -89,7 +88,6 @@ class TestCreateListingFeature(unittest.TestCase):
         return self.client.post(
             "/api/listings/create",
             data=form,
-            headers=self._auth_headers(),
             content_type="multipart/form-data",
         )
 
@@ -126,6 +124,7 @@ class TestCreateListingFeature(unittest.TestCase):
 
     # CL-03 (Elali McNair) - Creating a listing without logging in is refused.
     def test_create_listing_requires_authentication(self):
+        log_out(self.client)
         response = self.client.post(
             f"/api/storefronts/{self.storefront_id}/listings",
             json={
@@ -217,6 +216,32 @@ class TestCreateListingFeature(unittest.TestCase):
         mto = self._post_form(size_quantities='{"M": 0, "L": 0}', is_made_to_order="true")
         self.assertEqual(mto.status_code, 201, mto.get_data(as_text=True))
         self.assertEqual(mto.get_json()["status"], "ACTIVE")
+
+    # CL-10 (Nicco Hill) - Security regression: an X-User-Id header without a login
+    # session must not create a listing (anyone can type any id into a header).
+    def test_header_without_session_is_refused(self):
+        log_out(self.client)
+        response = self.client.post(
+            "/api/listings/create",
+            data={"title": "Header Only", "price": "5"},
+            headers={"X-User-Id": str(self.user_id), "X-User-Role": "admin"},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(response.status_code, 401, response.get_data(as_text=True))
+
+    # CL-11 (Nicco Hill) - Changing a listing's images or sizes needs a login.
+    # (Before 12/2/2026 these routes crashed with a 400 instead of answering 401.)
+    def test_image_and_size_changes_require_login(self):
+        log_out(self.client)
+        checks = [
+            self.client.post("/api/listings/1/images", json={"image_url": "x.png"}),
+            self.client.patch("/api/listings/1/images/1/primary"),
+            self.client.delete("/api/listings/1/images/1"),
+            self.client.post("/api/listings/1/sizes", json={"size": "M", "quantity": 1}),
+            self.client.delete("/api/listings/1/sizes/M"),
+        ]
+        for response in checks:
+            self.assertEqual(response.status_code, 401, response.get_data(as_text=True))
 
 
 if __name__ == "__main__":
