@@ -8,7 +8,7 @@ Shared styles for the header, side menu and background.
 Load after the page's own stylesheet.
 */
 
-@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;700;800&family=Big+Shoulders+Display:wght@900&display=swap');
 
 
 /* background */
@@ -48,15 +48,36 @@ body {
     border-bottom: 2px solid rgba(255, 255, 255, 0.7);
 }
 
+/* Logo: matches the home page (index.html) - Nicco Hill 12/2/2026
+   A dotted circle with a "P", then the name in Big Shoulders Display. */
 .cove-wordmark {
     flex-shrink: 0;
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: white;
+    text-decoration: none;
+    font-family: 'Big Shoulders Display', 'Arial Narrow', sans-serif;
+    font-weight: 900;
+    white-space: nowrap;
 }
 
-.cove-wordmark img {
-    display: block;
-    height: 56px;
-    width: auto;
+.cove-brand-mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 3px dotted #BFD4FF; /* --ice on the home page */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.cove-brand-name {
+    font-size: 30px;
+    letter-spacing: 0.08em;
+    line-height: 1;
 }
 
 .cove-header .search-wrap {
@@ -386,9 +407,8 @@ body {
         padding: 22px 24px;
     }
 
-    .cove-wordmark img {
-        height: 44px;
-    }
+    .cove-brand-mark { width: 40px; height: 40px; font-size: 20px; }
+    .cove-brand-name { font-size: 24px; }
 
     .cove-header .search-input {
         font-size: 1.3rem;
@@ -426,9 +446,10 @@ body {
         padding: 16px;
     }
 
-    .cove-wordmark img {
-        height: 32px;
-    }
+    /* small enough that the logo and the 4 icons share one row on a 390px phone */
+    .cove-wordmark { gap: 8px; }
+    .cove-brand-mark { width: 30px; height: 30px; font-size: 15px; border-width: 2px; }
+    .cove-brand-name { font-size: 16px; }
 
     .cove-header .topbar-actions {
         margin-left: auto;
@@ -587,5 +608,12 @@ body {
     .cove-page .secondary-btn {
         font-size: 1.1rem;
         min-width: 0;
+    }
+}
+
+/* very narrow phones: just the "P" badge, so the icons still fit beside it - Nicco Hill 12/2/2026 */
+@media (max-width: 370px) {
+    .cove-brand-name {
+        display: none;
     }
 }

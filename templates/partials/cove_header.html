@@ -45,7 +45,9 @@ Shared header: side menu, header row and category bar.
 <header class="cove-header">
 
   <a class="cove-wordmark" href="/storefronts" aria-label="The Pirate Cove home">
-    <img src="{{ url_for('static', filename='images/pirate_cove_wordmark.png') }}" alt="The Pirate Cove">
+    <!-- Same logo as the home page: dotted "P" badge + name (Nicco Hill 12/2/2026) -->
+    <span class="cove-brand-mark" aria-hidden="true">P</span>
+    <span class="cove-brand-name">THE PIRATE COVE</span>
   </a>
 
   <div class="search-wrap">

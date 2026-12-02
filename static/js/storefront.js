@@ -57,114 +57,95 @@ const grid = document.getElementById("storefrontGrid");
 
 
 // CREATE STOREFRONT CARD
+// Rebuilt by Nicco Hill 12/2/2026: smaller, photo-first cards like Depop.
+//  - The whole card is one link to the storefront (no separate Enter button).
+//  - Square photo on top; small arrows and dots appear when there's more than one photo.
+//  - Built with textContent, not innerHTML, so a store name can't inject HTML.
+// ratings.js adds the star line into .storefront-card-body, same as before.
 
-/* 
-The purpose of this function is to create a storefront card element from a storefront object.
-
-Input: stores a storefront object from the storefronts array 
-Output: Returns a HTML element (card) ready to be inserted into the page
-*/
 function createCard(store) {
-  let index = 0; // keeps track of which image is currently being shown inside the card's image carousel. Starts at 0 (first image)
-
-  const card = document.createElement("div"); // Created new element in memory
-  card.className = "storefront-card"; // assigns the storefront-card class to the new element for styling purposes
-  card.dataset.storefrontId = store.id; // Added by Anthony Jackson 10/21/26: lets ratings.js show each store's rating on its card
-
-  const categories = Array.isArray(store.categories) ? store.categories : [];
   const images = Array.isArray(store.images) ? store.images.filter(Boolean) : [];
-  const logo = store.logo || null;
+  const categories = Array.isArray(store.categories) ? store.categories : [];
   const items = store.items ?? 0;
-  const itemLabel = `${items} ${items === 1 ? "Item" : "Items"}`;
-  const metaLabel = categories.length > 0
-    ? `${itemLabel} | ${categories.join(" • ")}`
-    : itemLabel;
 
-  card.innerHTML = `
-    <div class="storefront-card-body">
-      <div class="storefront-header">
-        ${logo
-          ? `<img class="storefront-logo" src="${logo}">`
-          : `<div class="storefront-logo"></div>`
-        }
-        <div>
-          <h2 class="storefront-name">${store.name}</h2>
-          <p class="storefront-meta">
-            ${metaLabel}
-          </p>
-        </div>
-      </div>
+  const card = document.createElement("a");
+  card.className = "storefront-card";
+  card.href = `/storefronts/${encodeURIComponent(store.id)}`;
+  card.dataset.storefrontId = store.id; // Anthony Jackson 10/21/26: lets ratings.js find each card
 
-      <div class="carousel-shell">
-        <button class="carousel-btn left">&#10094;</button>
-        ${images.length > 0 ? `<img class="carousel-image" src="${images[0]}">` : `<div class="carousel-image"></div>`}
-        <button class="carousel-btn right">&#10095;</button>
-      </div>
+  card.append(createCardPhoto(store.name, images));
 
-      <!-- Removed by Day Ekoi - Iteration 5 - 4/20/26: add-to-cart form removed from storefront cards.
-           Cart/size/qty actions belong on the individual listing page, not the storefront browse view.
-      <form action="/auth/add_to_cart" method="POST" class="bag-form">
-        <input type="hidden" name="item_id" value="${store.id}">
-        <input type="hidden" name="item_name" value="${store.name} Official Item">
-        <input type="hidden" name="price" value="45.00">
-        <div class="selection-row">
-          <select name="size" class="vault-select">
-            <option value="S">S</option>
-            <option value="M">M</option>
-            <option value="L">L</option>
-            <option value="XL">XL</option>
-          </select>
-          <input type="number" name="quantity" value="1" min="1" class="vault-qty">
-        </div>
-        <button type="submit" class="add-bag-btn">Add to Bag</button>
-      </form>
-      -->
-    </div>
+  // Text under the photo: small logo + name, then item count and categories
+  const body = el("div", "storefront-card-body");
+  const header = el("div", "storefront-header");
+  if (store.logo) {
+    const logo = el("img", "storefront-logo");
+    logo.src = store.logo;
+    logo.alt = "";
+    header.append(logo);
+  } else {
+    header.append(el("div", "storefront-logo storefront-logo-empty", store.name.charAt(0).toUpperCase()));
+  }
+  header.append(el("h2", "storefront-name", store.name));
+  body.append(header);
 
-    <div class="storefront-footer">
-      <button class="enter-btn">Enter Storefront</button>
-    </div>
-  `;
+  const itemLabel = `${items} ${items === 1 ? "item" : "items"}`;
+  body.append(el("p", "storefront-meta", [itemLabel, ...categories].join(" · ")));
 
+  card.append(body);
+  return card;
+}
 
-// After card generation, references are grabbed to import elements inside the card
+// The square photo, with arrows + dots to flip through up to 4 photos
+function createCardPhoto(storeName, images) {
+  const shell = el("div", "carousel-shell");
 
-  const img = card.querySelector(".carousel-image");
-  const left = card.querySelector(".left");
-  const right = card.querySelector(".right");
-  const enterBtn = card.querySelector(".enter-btn");
-
-
-// Card Arrow button functionality 
-
-// left arrow functionality: once clicked the index variable is decremented by 1 and moves one image backwards in the array
-  left.onclick = () => {
-    index = (index - 1 + images.length) % images.length;
-    img.src = images[index];
-  };
-
-// right arrow functionality: once clicked, indec is incremeted by 1 and moves one image forward in the array 
-  right.onclick = () => {
-    index = (index + 1) % images.length;
-    img.src = images[index];
-  };
-
-  // Enter storefront routing
-  enterBtn.onclick = () => {
-    window.location.href = `/storefronts/${store.id}`;
-  };
-
-  // Lightbox: click carousel image to see full preview - Added by Day Ekoi 4/20/26
-  if (img && img.tagName === "IMG") {
-    img.addEventListener("click", () => {
-      const overlay = document.getElementById("lightboxOverlay");
-      const lightboxImg = document.getElementById("lightboxImg");
-      lightboxImg.src = img.src;
-      overlay.classList.add("active");
-    });
+  if (!images.length) {
+    shell.append(el("div", "carousel-image carousel-empty", storeName.charAt(0).toUpperCase()));
+    return shell;
   }
 
-  return card; // returns the fully built card
+  const img = el("img", "carousel-image");
+  img.src = images[0];
+  img.alt = storeName;
+  img.loading = "lazy";
+  shell.append(img);
+  if (images.length === 1) return shell;
+
+  let index = 0;
+  const dots = el("div", "carousel-dots");
+  images.forEach(() => dots.append(el("span", "carousel-dot")));
+
+  function show(newIndex) {
+    index = (newIndex + images.length) % images.length; // wrap around at either end
+    img.src = images[index];
+    dots.querySelectorAll(".carousel-dot").forEach((dot, i) => dot.classList.toggle("active", i === index));
+  }
+
+  // The card is a link, so the arrows must stop the click from opening the storefront
+  for (const [side, step, label] of [["left", -1, "Previous photo"], ["right", 1, "Next photo"]]) {
+    const button = el("button", `carousel-btn ${side}`, side === "left" ? "\u2039" : "\u203A");
+    button.type = "button";
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      show(index + step);
+    });
+    shell.append(button);
+  }
+
+  shell.append(dots);
+  show(0);
+  return shell;
+}
+
+// Small helper: make an element with a class and (optional) text
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
 }
 
 
@@ -184,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
 this function loops through all storefrotn objects in the storefronts array, creates a card for each, and then inserts the cards into the storefront grid 
 */
 // Updated by Ethan Williams 10/27/26: search, category filter and pagination
-const STORES_PER_PAGE = 6;
+const STORES_PER_PAGE = 12; // 4 rows of the smaller cards on a laptop (was 6 big cards)
 const browseState = {
   query: "",      // search box text
   category: "",   // selected chip ("" = All)
@@ -324,7 +305,11 @@ async function fetchStorefronts() {
         items: store.item_count || 0,
         listingTitles: Array.isArray(store.listing_titles) ? store.listing_titles : [],
         logo: store.logo_url || null,
-        images: previewImages.length > 0 ? previewImages : (store.banner_url ? [store.banner_url] : [])
+        // Photos for the card: the seller's preview images, else their newest listings' photos,
+        // else the banner (Nicco Hill 12/2/2026 - before, most cards showed an empty box)
+        images: previewImages.length > 0 ? previewImages
+          : (Array.isArray(store.listing_images) && store.listing_images.length > 0) ? store.listing_images
+          : (store.banner_url ? [store.banner_url] : [])
       };
     });
 

@@ -335,7 +335,20 @@ def get_active_storefronts():
                COUNT(l.id) AS item_count,
                -- titles of the store's live listings, so the search bar can find a store
                -- by what it sells, not just its name (Nicco Hill 12/2/2026)
-               COALESCE(ARRAY_AGG(l.title ORDER BY l.title) FILTER (WHERE l.id IS NOT NULL), '{}') AS listing_titles
+               COALESCE(ARRAY_AGG(l.title ORDER BY l.title) FILTER (WHERE l.id IS NOT NULL), '{}') AS listing_titles,
+               -- main photos of the store's 4 newest live listings, shown on its card when
+               -- the seller hasn't uploaded preview images (Nicco Hill 12/2/2026)
+               COALESCE((
+                   SELECT ARRAY_AGG(photo.image_url ORDER BY photo.created_at DESC)
+                   FROM (
+                       SELECT li.image_url, pl.created_at
+                       FROM listings pl
+                       JOIN listing_images li ON li.listing_id = pl.id AND li.is_primary
+                       WHERE pl.storefront_id = s.id AND pl.status IN ('ACTIVE', 'SOLD_OUT')
+                       ORDER BY pl.created_at DESC
+                       LIMIT 4
+                   ) photo
+               ), '{}') AS listing_images
         FROM storefronts s
         LEFT JOIN listings l ON l.storefront_id = s.id AND l.status NOT IN ('DELETED', 'INACTIVE')
         WHERE s.is_active = TRUE
@@ -369,6 +382,7 @@ def get_active_storefronts():
             "updated_at": row[14],
             "item_count": row[15],
             "listing_titles": row[16],
+            "listing_images": row[17],
         })
 
     return storefronts
