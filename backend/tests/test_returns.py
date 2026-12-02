@@ -1,4 +1,4 @@
-#Testing for returns by Tykeara Hammond
+#Testing for returns by Claude and Tykeara Hammond
 """
 Pytest suite for the returns feature (controller + service).
 
