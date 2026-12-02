@@ -137,5 +137,5 @@ Secrets (`DB_HOST`, `DB_USER`, `DB_PASSWORD`, `SECRET_KEY`, `STRIPE_SECRET_KEY`,
 ## Notes
 
 - Restricted to Hampton University email addresses (`@hamptonu.edu` / `@my.hamptonu.edu`)
-- No payment processing — checkout uses an in-person exchange model
+- Payment is in person by default — checkout records the order and meetup spot, and the buyer pays the seller at the meetup. Stripe card checkout is optional and test mode only (no real money moves, and live keys are refused).
 - Deployed on AWS Free Tier
