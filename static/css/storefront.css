@@ -593,194 +593,107 @@ body {
 }
 
 
-/* Storefront card grid
-   Rebuilt by Nicco Hill 12/2/2026: small photo-first cards like Depop.
-   As many 200-240px columns as fit (5 on a wide laptop, 2 on a phone), centered
-   so a short row doesn't hug the left edge. */
+/* Storefront card grid */
 .storefront-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 240px));
-    justify-content: center;
-    gap: 28px 18px;
-    max-width: 1200px;
+    grid-template-columns: repeat(2, 1fr); /* Updated by Day E 3/22/26 */
+    gap: 24px;
+    max-width: 1020px;
     margin: 0 auto;
 }
 
 
-/* One card: a link with a square photo on top and a few lines of text */
+/* Individual storefront card */
 .storefront-card {
-    position: relative; /* the "Top rated" badge is placed on the photo */
+    background: rgba(10, 20, 90, 0.45); /* Updated by Ethan Williams 10/18/26: navy glass card for the blue redesign */
+    border: 2px solid white;
+    border-radius: 26px;
+    padding: 22px;
+    /* min-height: 520px; — Updated by Day Ekoi - Iteration 5 - 4/20/26: removed fixed min-height, card height now driven by image */
+    transition: transform 0.22s ease;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    color: white;
-    text-decoration: none;
-    min-width: 0; /* lets long names shorten with "..." instead of stretching the grid */
 }
 
-.storefront-card:hover .carousel-image {
-    transform: scale(1.03);
+.storefront-card:hover {
+    transform: translateY(-3px);
 }
 
-.storefront-card:focus-visible {
-    outline: 3px solid white;
-    outline-offset: 4px;
+.storefront-card-body {
+    flex: 1;
 }
 
 
-/* Square photo */
-.carousel-shell {
-    position: relative;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    border-radius: 6px;
-    background: rgba(10, 20, 90, 0.45);
-}
-
-.carousel-image {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.25s ease;
-}
-
-/* No photos yet: the store's first letter */
-.carousel-empty {
+/* Card header */
+.storefront-header {
     display: flex;
     align-items: center;
-    justify-content: center;
-    font-size: 3.5rem;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.55);
+    gap: 18px;
+    margin-bottom: 18px;
 }
 
-/* Small round arrows, only shown when the mouse is over the photo */
+.storefront-logo {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 2px solid white; /* Updated by Ethan Williams 10/18/26: was gold */
+}
+
+.storefront-name {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.storefront-meta {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+
+/* Carousel */
+.carousel-shell {
+    position: relative;
+    margin-top: 16px;
+    margin-bottom: 22px;
+    padding: 12px 0;
+}
+
+/* Updated by Day Ekoi - Iteration 5 - 4/20/26: height increased again so the image fills space freed by the removed extra controls */
+.carousel-image {
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
 .carousel-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 30px;
-    height: 30px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
+    background: black;
+    color: white;
     border: none;
-    background: rgba(255, 255, 255, 0.9);
-    color: #1c1a6e;
-    font-size: 1.3rem;
-    line-height: 1;
     cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.15s ease;
 }
 
-.carousel-btn.left { left: 8px; }
-.carousel-btn.right { right: 8px; }
+.carousel-btn.left { left: 10px; }
+.carousel-btn.right { right: 10px; }
 
-.carousel-shell:hover .carousel-btn,
-.carousel-btn:focus-visible {
-    opacity: 1;
+
+/* Footer button */
+.storefront-footer {
+    text-align: center;
+    margin-top: 10px;
 }
 
-/* Touch screens have no hover, so always show the arrows there */
-@media (hover: none) {
-    .carousel-btn { opacity: 0.85; }
+/* Removed by Day Ekoi - Iteration 5 - 4/20/26: padding/radius override no longer needed, handled by pill style above.
+.enter-btn {
+    padding: 14px 30px;
+    border-radius: 2px;
 }
-
-/* Dots: which photo you're on */
-.carousel-dots {
-    position: absolute;
-    bottom: 8px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    gap: 5px;
-}
-
-.carousel-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.55);
-}
-
-.carousel-dot.active {
-    background: white;
-}
-
-
-/* Text under the photo */
-.storefront-card-body {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-
-.storefront-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.storefront-logo {
-    flex-shrink: 0;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: white;
-    border: 1px solid rgba(255, 255, 255, 0.8);
-}
-
-.storefront-logo-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.2);
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
-.storefront-name {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.storefront-meta {
-    margin: 0;
-    font-size: 0.85rem;
-    color: rgba(255, 255, 255, 0.75);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* Star line added by ratings.js, shrunk to one line to fit the smaller card */
-.storefront-card .vault-card-rating {
-    margin-top: 1px;
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.85);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-/* "Top rated" badge sits on the photo's top-left corner, like a Depop tag */
-.storefront-card .vault-card-badge {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    margin: 0;
-    padding: 3px 9px;
-    font-size: 0.72rem;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-}
+*/
 
 
 /* Pagination */
@@ -841,14 +754,19 @@ body {
     pointer-events: none;
 }
 
+.carousel-image {
+    cursor: zoom-in;
+}
 
 
 /* Responsive */
 @media (max-width: 768px) {
-    /* phones: always 2 across, like Depop's app */
     .storefront-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 20px 12px;
+        grid-template-columns: 1fr; /* Updated by Day E 3/22/26 */
+    }
+
+    .carousel-image {
+        height: 320px;
     }
 }
 
