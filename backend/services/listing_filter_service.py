@@ -8,7 +8,7 @@ import psycopg2.extras
 #The fixed lists everyone uses
 CATEGORIES = ["shirts", "coats_jackets", "bottoms", "accessories", "other"]
 DEPARTMENTS = ["mens", "womens", "unisex"]
-COLORS = ["black", "white", "gray", "navy", "blue", "red", "green", "yellow", "orange", "purple", "pink", "brown", "beige", "multi"]
+COLORS = ["black", "white", "gray", "blue", "red", "green", "yellow", "orange", "purple", "pink", "brown", "beige"]
 SIZES = ["xs", "s", "m", "l", "xl", "xxl"]
 MAX_RESULTS = 100
 

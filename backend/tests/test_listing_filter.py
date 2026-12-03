@@ -1,3 +1,4 @@
+#Created by Tykeara Hammond and Claude12/3/2026
 """Tests for the listing filter feature. No real database is read or written."""
 
 import pytest
@@ -12,8 +13,8 @@ OPTIONS_URL = "/api/listings/filter/options"
 # accidentally removed or renamed in the service makes a test fail.
 CATEGORIES = ["shirts", "coats_jackets", "bottoms", "accessories", "other"]
 DEPARTMENTS = ["mens", "womens", "unisex"]
-COLORS = ["black", "white", "gray", "navy", "blue", "red", "green", "yellow",
-          "orange", "purple", "pink", "brown", "beige", "multi"]
+COLORS = ["black", "white", "gray", "blue", "red", "green", "yellow",
+          "orange", "purple", "pink", "brown", "beige"]
 
 HIDE_RULE = "l.status NOT IN ('DELETED', 'INACTIVE')"
 
@@ -105,9 +106,9 @@ def test_flt_05_multiple_values(client, db_calls, name, values):
 
 # FLT-06: different filters can be combined in one search.
 def test_flt_06_combined_filters(client, db_calls):
-    query = {"category": "shirts", "color": "navy", "department": "womens",
+    query = {"category": "shirts", "color": "blue", "department": "womens",
              "storefront": ["3", "7"], "merch": "1"}
-    expected = {"category": ["shirts"], "color": ["navy"], "department": ["womens"],
+    expected = {"category": ["shirts"], "color": ["blue"], "department": ["womens"],
                 "storefront_id": [3, 7], "merch": True}
     assert_accepted(client, db_calls, query, expected)
 
