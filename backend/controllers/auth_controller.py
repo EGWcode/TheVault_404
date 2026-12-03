@@ -1,4 +1,6 @@
 # By Ryan Grimes - Updated 3/19/2026
+import token
+
 from flask import Blueprint, request, session, redirect, url_for, render_template, flash, jsonify
 from services.auth_services import AuthService 
 from config.db import get_connection
@@ -227,11 +229,23 @@ def forgot_password():
             conn.commit()
 
             # Build the reset link
-            reset_link = url_for(
+            #reset_link = url_for(
+            #   'auth.reset_password',
+             #   token=token,
+             #   _external=True
+            #)
+            # Created by Sidney Cerami 12/2/2026 - use APP_BASE_URL from .env for reset link
+            base_url = os.getenv("APP_BASE_URL", "").rstrip("/")
+
+            if not base_url:
+               raise ValueError("APP_BASE_URL is not configured.")
+
+            reset_path = url_for(
                 'auth.reset_password',
-                token=token,
-                _external=True
+                token=token
             )
+
+            reset_link = f"{base_url}{reset_path}"
 
             message = EmailMessage()
             message["Subject"] = "Reset Your Vault Password"
