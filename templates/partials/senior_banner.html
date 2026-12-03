@@ -1,0 +1,25 @@
+
+<!-- Senior Banner - Jaylen Belle
+ This shows that your account will be deactivated in x amount of days to seniors inside the countdown window.
+ -->
+
+
+
+ {% set banner = senior_banner() if senior_banner is defined else None %}
+ {% if banner %}
+ <div class="senior-banner{% if banner.days_left <= 7 %} senior-banner-urgent{% endif %}" id="seniorBanner" role="status" data-days-left="{{banner.days_left}}">
+    <span class="senior-banner-icon" aria-hidden="true">&#9875;</span>
+    <p class="senior-banner-text">
+        <strong>
+            {{banner.message }}
+        </strong>
+        Congratulations graduate! Finish everything you need to do before your account is deactivated.
+    </p>
+    <a class="senior-banner-link" href="{{ url_for('auth.account') }}">View account</a>
+    <button 
+        type=" button" class="senior-banner-close" aria-label="Hide this message" onclick="this.parentElement.hidden = true;">&times;
+    </button>"
+ </div>
+ {% endif %}
+ 
+      

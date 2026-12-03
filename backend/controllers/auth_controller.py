@@ -125,6 +125,8 @@ def signup(): #Errors now show on the signup page instead of a white screen - Ty
         user = request.form.get('username')
         pw = request.form.get('password')
         email = request.form.get('email')
+        classification = request.form.get('classification') or ''
+        grad_date = request.form.get('grad_date') or ''
 
         conn = get_connection()
         if conn is None:
@@ -133,7 +135,7 @@ def signup(): #Errors now show on the signup page instead of a white screen - Ty
 
         # AuthService checks the Hampton email and password rules, hashes the password and saves the user.
         # message explains what went wrong if it fails (e.g. username taken).
-        success, message = service.register_user(user, pw, email, conn)
+        success, message = service.register_user(user, pw, email, conn, classification, grad_date) 
         conn.close()
 
         if success:
