@@ -168,6 +168,17 @@ def create_vault_tables(verbose=True):
                 storefront_restore_status VARCHAR(20),
                 deleted_restore_status VARCHAR(20),
 
+                -- Iteration 5 filters (Tykeara Hammond); added here by Anthony Jackson so new installs and Docker get them.
+                -- Databases that already exist get these from backend/migrate_listing_filters.py.
+                category VARCHAR(30) NOT NULL DEFAULT 'other'
+                    CHECK (category IN ('shirts', 'coats_jackets', 'bottoms', 'accessories', 'other')),
+                color VARCHAR(20)
+                    CHECK (color IS NULL OR color IN ('black', 'white', 'gray', 'navy', 'blue', 'red', 'green',
+                                                      'yellow', 'orange', 'purple', 'pink', 'brown', 'beige', 'multi')),
+                department VARCHAR(10) NOT NULL DEFAULT 'unisex'
+                    CHECK (department IN ('mens', 'womens', 'unisex')),
+                is_hampton_merch BOOLEAN NOT NULL DEFAULT FALSE,
+
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
