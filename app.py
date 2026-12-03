@@ -1,7 +1,7 @@
 import sys
 import os
 import secrets
-from flask import Flask, render_template, redirect, url_for, session, request, jsonify, make_response
+from flask import Flask, render_template, redirect, url_for, session, request, jsonify, make_response, send_from_directory
 import time
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'backend'))) 
@@ -195,6 +195,11 @@ def create_app():
     app.register_blueprint(usersettings_bp)  # Added by Jaylen Belle 11/12/2026 - account settings
     app.register_blueprint(search_bp)  # Added by Nicco Hill 12/2/2026 - /api/search/suggest
     
+
+    # Browsers ask for /favicon.ico on every page; serve the Pirate Cove logo - Ethan Williams 12/2/26
+    @app.get("/favicon.ico")
+    def favicon():
+        return send_from_directory(os.path.join(app.root_path, "static", "images"), "pirate_cove_logo.png", mimetype="image/png")
 
     @app.get("/health")
     def health():

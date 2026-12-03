@@ -33,7 +33,7 @@ The Pirate Cove is a web-based campus marketplace exclusively for Hampton Univer
 
 ---
 
-## Install and Run (v0.9.0-beta)
+## Install and Run (v1.0.0-rc1)
 
 You need **Python 3.10+** and **PostgreSQL**. The installer helps with both.
 
@@ -90,20 +90,20 @@ python app.py                   # http://127.0.0.1:5000 (set PORT=5001 if AirPla
 ## Running Tests
 
 ```bash
-python -m pytest backend/tests/test_admin.py backend/tests/test_messaging_feature.py
+python -m pytest backend/tests
 ```
 
-Tests that touch the database use the database in your `.env`.
+Tests that touch the database use the database in your `.env`. Some tests need sample users, storefronts and listings; on a local database, run `python seed_demo_data.py` once first, or those tests are skipped.
 
 ---
 
 ## Building a Release
 
 ```bash
-scripts/build_release.sh v0.9.0-beta
+scripts/build_release.sh v1.0.0-rc1
 ```
 
-This makes `dist/PirateCove-v0.9.0-beta.zip` from the tagged commit, so only committed files go in.
+This makes `dist/PirateCove-v1.0.0-rc1.zip` from the tagged commit, so only committed files go in.
 
 ## Deploying to AWS Elastic Beanstalk
 

@@ -13,7 +13,7 @@ Works with:
 
 const storefrontId = window.location.pathname.split("/").pop();
 const AUTH_ME_ENDPOINT = "/auth/api/auth/me";
-const LISTING_IMAGE_FALLBACK = "/static/images/placeholder-storefront.png";
+const LISTING_IMAGE_FALLBACK = "/static/images/placeholder-storefront.svg";
 
 const pageTitle = document.getElementById("pageTitle");
 const contactInfo = document.getElementById("contactInfo");
