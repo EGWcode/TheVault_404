@@ -45,11 +45,12 @@ Start of Code w/ comments
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/storefront.css') }}" /> <!-- Updated by Day E 3/22/26 -->
   <link rel="stylesheet" href="{{ url_for('static', filename='css/cove.css') }}" /> <!-- Added by Ethan Williams 10/27/26 -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/marketplace_filters.css') }}"><!-- Added by Noah Green 12/3/26 -->
 </head> <!-- end of head -->
 
 
 
-<!-- MAIN "BODY" CODE: This section holds what will actually be seen and interacted with on the storefront page -->
+<!-- Main Body Code: Storefront Page UI -->
 
 <body>
 
@@ -58,6 +59,51 @@ Start of Code w/ comments
 
   <!-- Main page content: Holds the storefrotn cards and pagination -->
   <main class="page-content">
+        <!-- Filter Listings - Noah Green 12/3/2026 -->
+    <section class="marketplace-filter-panel" aria-labelledby="marketplaceFilterHeading">
+      <h2 id="marketplaceFilterHeading">Filter Listings</h2>
+      <form id="marketplaceFilters" method="get" data-listings-endpoint="/api/listings">
+        <div class="marketplace-filter-fields">
+          <label for="marketplaceColor">Color
+            <select id="marketplaceColor" name="color">
+              <option value="">All Colors</option>
+              <option value="black">Black</option>
+              <option value="white">White</option>
+              <option value="red">Red</option>
+              <option value="blue">Blue</option>
+              <option value="green">Green</option>
+              <option value="yellow">Yellow</option>
+              <option value="gray">Gray</option>
+              <option value="brown">Brown</option>
+              <option value="pink">Pink</option>
+              <option value="purple">Purple</option>
+              <option value="orange">Orange</option>
+              <option value="beige">Beige</option>
+            </select>
+          </label>
+          <label for="marketplaceCategory">Category
+            <select id="marketplaceCategory" name="category">
+              <option value="">All Categories</option>
+            </select>
+          </label>
+          <label for="marketplaceStorefront">Storefront
+            <select id="marketplaceStorefront" name="storefront">
+              <option value="">All Storefronts</option>
+            </select>
+          </label>
+        </div>
+        <p id="marketplaceFilterOptionsStatus" role="status"></p>
+        <div class="marketplace-filter-actions">
+          <button type="submit">Apply</button>
+          <button type="button" id="marketplaceClearFilters">Clear</button>
+        </div>
+      </form>
+    </section>
+    <section class="marketplace-filter-results" id="marketplaceFilterResults" hidden aria-labelledby="marketplaceFilterResultsHeading">
+      <h2 id="marketplaceFilterResultsHeading">Filtered Listings</h2>
+      <p id="marketplaceFilterStatus" role="status"></p>
+      <div id="marketplaceFilterGrid" class="marketplace-filter-grid"></div>
+    </section>
 
     <section class="storefront-grid" id="storefrontGrid">
     </section>
@@ -81,6 +127,7 @@ Start of Code w/ comments
   <script src="{{ url_for('static', filename='js/cove_header.js') }}"></script> <!-- Added by Ethan Williams 10/27/26 -->
   <script src="{{ url_for('static', filename='js/storefront.js') }}"></script> <!-- Updated by Day E 3/22/26 -->
   <script src="{{ url_for('static', filename='js/ratings.js') }}"></script> <!-- Added by Anthony Jackson 10/21/26: storefront ratings on the cards -->
+  <script src="{{ url_for('static', filename='js/marketplace_filters.js') }}"></script> <!-- Added by Noah Green 12/3/26 - Marketplace filtering -->
   <!-- This line links this file to storefront.js 
    Placed at the bottom so that all HTML loads correctly first and then JS. This ensures everything runs correctly -->
 </body> <!-- end of body -->

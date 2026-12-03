@@ -1,0 +1,33 @@
+/* Iteration 5 marketplace filter panel */
+.marketplace-filter-panel {
+  box-sizing: border-box;
+  width: min(1100px, calc(100% - 32px));
+  margin: 20px auto;
+  padding: 20px;
+  color: #fff;
+  background: #142b72;
+  border: 1px solid #fff;
+  border-radius: 18px;
+}
+.marketplace-filter-panel h2 { margin: 0 0 16px; font-size: 1.35rem; }
+.marketplace-filter-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.marketplace-filter-fields label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; min-width: 0; }
+.marketplace-filter-fields select { width: 100%; box-sizing: border-box; min-height: 44px; padding: 9px 12px; border: 1px solid #fff; border-radius: 10px; background: #0d1d50; color: #fff; font: inherit; }
+.marketplace-filter-actions { display: flex; gap: 12px; margin-top: 16px; }
+.marketplace-filter-actions button, .marketplace-filter-card a { border: 1px solid #fff; border-radius: 24px; padding: 10px 22px; background: #2460bc; color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; text-align: center; }
+.marketplace-filter-actions button[type="button"] { background: transparent; }
+.marketplace-filter-actions button:hover, .marketplace-filter-card a:hover { background: #315bb1; }
+.marketplace-filter-panel :focus-visible, .marketplace-filter-results :focus-visible { outline: 3px solid #f8d66d; outline-offset: 3px; }
+.marketplace-filter-results[hidden], #storefrontGrid[hidden] { display: none !important; }
+.marketplace-filter-results { width: min(1100px, calc(100% - 32px)); margin: 20px auto; color: #fff; }
+.marketplace-filter-results h2 { margin: 0 0 12px; }
+.marketplace-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.marketplace-filter-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border: 1px solid #fff; border-radius: 16px; background: #142b72; }
+.marketplace-filter-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border-radius: 10px; }
+.marketplace-filter-card h3, .marketplace-filter-card p { margin: 0; overflow-wrap: anywhere; }
+.marketplace-filter-card a { margin-top: auto; }
+@media (max-width: 650px) {
+  .marketplace-filter-fields { grid-template-columns: 1fr; }
+  .marketplace-filter-panel { padding: 16px; }
+  .marketplace-filter-actions button { flex: 1; padding: 10px 12px; }
+}
