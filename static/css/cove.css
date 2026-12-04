@@ -617,3 +617,75 @@ body {
         display: none;
     }
 }
+
+/*Senior account deactivation banner - Jaylen Belle*/
+.senior-banner {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 12px 20px;
+    background: #fff4d6;
+    color: #3d2a00;
+    border-bottom: 3px solid #f2b705;
+    font-family: 'League Spartan', Arial, Helvetica, sans-serif;
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+
+.senior-banner[hidden] {
+    display: none;
+}
+
+
+
+.senior-banner-urgent {
+    background: #ffe1df;
+    color: #5c0b05;
+    border-bottom:#d93025;
+}
+
+
+.senior-banner-icon {
+    font-size: 1.5rem;
+}
+
+
+.senior-banner-text {
+    flex: 1;
+    margin: 0;
+}
+
+
+.senior-banner-text strong {
+    margin-right: 6px;
+}
+
+
+
+.senior-banner-link {
+    color: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.senior-banner-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 4px;
+}
+
+
+@media (max-width: 600px) {
+    .senior-banner {
+        flex-wrap: wrap;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+    }
+}

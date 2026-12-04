@@ -84,6 +84,15 @@ def create_vault_tables(verbose=True):
             );
         """
         cur.execute(create_users_table)
+
+
+        #Classification and Grad Date columns for Senior Banner - Added by Jaylen Belle 12/3/2026
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS classification VARCHAR(20);")
+        cur.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS grad_date DATE;")
+
+
+
+
 # Update made by Sidney Cerami 10/15/2026- Table for forgot passwords and usernames
         create_password_reset_table = """
             CREATE TABLE IF NOT EXISTS password_resets (

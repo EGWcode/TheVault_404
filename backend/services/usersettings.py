@@ -86,9 +86,6 @@ def change_password(user_id, data):
         return _fail("Your new password does not match your confirmed password", "confirm_password")
 
 
-
-
-    
     #Makes sure every rule passed and hashes the new password and saves it. 
     settings_model.set_user_password_hash(user_id, hash_password(new_password))
     return True, {"message": "Your password has been changed and updated."}

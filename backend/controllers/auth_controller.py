@@ -167,6 +167,9 @@ def signup():
     username = request.form.get('username')
     password = request.form.get('password')
     email = request.form.get('email')
+    # Classification and graduation date for the senior banner - Jaylen Belle 12/3/2026
+    classification = request.form.get('classification') or ''
+    grad_date = request.form.get('grad_date') or ''
 
     conn = get_connection()
     if conn is None:
@@ -176,7 +179,7 @@ def signup():
     # AuthService checks the Hampton email and password rules, hashes the password and saves the user.
     # If it fails, message says why (e.g. username taken).
     try:
-        success, message = service.register_user(username, password, email, conn)
+        success, message = service.register_user(username, password, email, conn, classification, grad_date)
     finally:
         conn.close()
 

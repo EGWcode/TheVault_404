@@ -20,6 +20,7 @@ from controllers.message_controller import messages_bp # Added by Ethan Williams
 from controllers.rating_controller import ratings_bp  # Added by Anthony Jackson 10/21/26 - storefront ratings
 from controllers.profile_controller import profile_bp  # Added by Anthony Jackson 10/21/26 - optional user profile
 from controllers.usersettings import usersettings_bp  # Added by Jaylen Belle 11/12/2026 - account settings
+from controllers.senior_banner import register_senior_banner # Adden by Jaylen Belle 12/3/2026 - Senior Banner
 from init_db import create_vault_tables
 from controllers.discovery_controller import discovery_bp  # Updated by Noah Green 10/17/2026
 from controllers.listing_filter_controller import listing_filter_bp  # Added by Tykeara Hammond 12/2/2026 - listing filter API
@@ -197,6 +198,7 @@ def create_app():
     app.register_blueprint(usersettings_bp)  # Added by Jaylen Belle 11/12/2026 - account settings
     app.register_blueprint(listing_filter_bp)  # Added by Tykeara Hammond 12/2/2026 - listing filter API
     app.register_blueprint(search_bp)  # Added by Nicco Hill 12/2/2026 - /api/search/suggest
+    register_senior_banner(app) # Added by Jaylen Belle 12/3/2026 - Senior account deactivation Banner
     
     
 

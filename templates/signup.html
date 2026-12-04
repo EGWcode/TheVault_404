@@ -100,6 +100,11 @@ a:hover { color: var(--white); }
 .field input { width: 100%; padding: 14px 18px; border-radius: 12px; border: 1.5px solid rgba(191,212,255,0.35); background: var(--navy); color: var(--white); font: 500 16px var(--font-body); outline: none; transition: border-color .15s, box-shadow .15s; }
 .field input::placeholder { color: rgba(191,212,255,0.45); }
 .field input:focus { border-color: var(--white); box-shadow: 0 0 0 3px rgba(191,212,255,0.25); }
+/* Signup field: classification and grad date */
+.field select { width: 100%; padding: 14px 18px; border-radius: 12px; border: 1.5px solid rgba(191,212,255,0.35); background: var(--navy); color: var(--white); font: 500 16px var(--font-body); outline: none;}
+.field select:focus {border-color: var(--white); box-shadow: 0 0 0 3px rgba(191,212,255,0.25);}
+.field input[type="date"], .field select {color-scheme: dark;} /* Fixes the date picker text color on some browsers */
+
 
 /* Pill button, same as the portal's LOG IN button */
 .vault-btn { display: block; width: 100%; margin-top: 4px; padding: 14px 32px; border: 0; border-radius: 999px; background: var(--white); color: var(--navy); font-size: 22px; letter-spacing: 0.1em; cursor: pointer; transition: transform .15s; }
@@ -225,9 +230,29 @@ a:hover { color: var(--white); }
           <label for="password">Password</label>
           <input id="password" type="password" name="password" required autocomplete="new-password" placeholder="••••••••">
         </div>
+
+        {# Classification and graduation date - Jaylen Belle #}
+        <div class="field">
+          <label for="classification">Classification</label>
+          <select id="classification" name="classification" required>
+            <option value="" disabled {% if not picked %}selected{% endif %}>Select your classification</option>
+            <option value="freshman"{% if picked == 'freshman' %}selected{% endif %}>Freshman</option>
+            <option value="sophomore"{% if picked == 'sophomore' %}selected{% endif %}>Sophomore</option>
+            <option value="junior"{% if picked == 'junior' %}selected{% endif %}>Junior</option>
+            <option value="senior"{% if picked == 'senior' %}selected{% endif %}>Senior</option>
+            <option value="graduate"{% if picked == 'graduate' %}selected{% endif %}>Graduate</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="grad_date">Expected graduation date</label>
+          <input id="grad_date" type="date" name="grad_date" required value="{{ request.form.get('grad_date','') }}">
+        </div>
+
         <button type="submit" class="vault-btn">CREATE ACCOUNT</button>
       </form>
 
+
+      
       <!-- Links to the other account pages and back to the portal -->
       <div class="auth-links">
         <a href="{{ url_for('index') }}">← Back to portal</a>

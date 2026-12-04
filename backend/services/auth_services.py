@@ -4,8 +4,11 @@
 from utils.auth_utils import hash_password, verify_password
 from config.db import open_db
 import re
+from datetime import date, datetime
+CLASSIFICATIONS = ("freshman", "sophomore", "junior", "senior")
+
 class AuthService:
-    def register_user(self, username, password, email, db_conn): #Stores a user's unique ID, username, password, and email into the database
+    def register_user(self, username, password, email, db_conn, classification=None, grad_date=None): #Stores a user's unique ID, username, password, and email into the database
         if not email.strip().lower().endswith("@hamptonu.edu") and not email.strip().lower().endswith("@my.hamptonu.edu"): #Fixed Hampton Login Credentials and added .strip() so a stray space wouldnt fail signup. Added 10/12/2026 by Tykeara Hammond
             print(f"You Must Use a Hampton University Associated Email") 
             return False, "You Must Use a Hampton University Associated Email"
@@ -13,11 +16,16 @@ class AuthService:
         if not self.validate_password(password):
             print("Password does not meet requirements")
             return False, "Password must be atleast 8 characters and include an uppercase letter, a lowercase letter, a number, and a symbol (#?!@$%^&*_-)"
+            #Iteration 5, classification and grad date validation
+            if classification is not None or grad_date is not None:
+                ok, result = self.validate_class_and_grad_date(classification, grad_date)
+                if not ok:
+                    return False, result
         hashed_pw = hash_password(password)
         try:
             cur = db_conn.cursor() #Creates a point for data to be entered into database
-            query = "INSERT INTO users (username, password, email) VALUES (%s, %s, %s)" #Enters data into SQL database. '%s' prevents SQLi by forcing the database to treat user input strictly as data, not as executable SQL code
-            cur.execute(query, (username, hashed_pw, email)) #Inputs data at cursor point
+            query = "INSERT INTO users (username, password, email, classification, grad_date) VALUES (%s, %s, %s, %s, %s)" #Enters data into SQL database. '%s' prevents SQLi by forcing the database to treat user input strictly as data, not as executable SQL code
+            cur.execute(query, (username, hashed_pw, email, classification, grad_date)) #Inputs data at cursor point
             db_conn.commit() #Saves changes
             cur.close() #Closes cursor
             return True, "Signup Successful"
@@ -25,6 +33,24 @@ class AuthService:
             print(f"Registration Error: {e}")
             db_conn.rollback() #If connection fails, all changes are voided to prevent saving partial data
             return False, "Signup Failed"
+
+            
+    def validate_class_and_grad_date(self, classification, grad_date):
+        classification = (classification or "").strip().lower()
+        if classification not in CLASSIFICATIONS:
+            return False, "Please select your classification (freshman, sophomore, junior, senior)."
+        try:
+            grad = datetime.strptime((grad_date or "").strip(), "%Y-%m-%d").date()
+        except ValueError:
+            return False, "Please enter your expected graduaction date."
+        today = date.today()
+        if grad < today:
+            return False, "Your graduation date can't be in the past."
+        if grad.year > today.year + 8:
+            return False, "Please enter a real graduation date (within the next 8 years)."
+        return True, (classification, grad)
+
+
     def validate_password(self, password): #Tykeara Hammond added Password Strength (10/13/2026)
         pattern = r'^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[#?!@$%^&*_-]).{8,}$'
         return bool(re.fullmatch(pattern, password))
