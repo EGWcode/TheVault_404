@@ -62,7 +62,7 @@ Start of Code w/ comments
         <!-- Filter Listings - Noah Green 12/3/2026 -->
     <section class="marketplace-filter-panel" aria-labelledby="marketplaceFilterHeading">
       <h2 id="marketplaceFilterHeading">Filter Listings</h2>
-      <form id="marketplaceFilters" method="get" data-listings-endpoint="/api/listings">
+      <form id="marketplaceFilters" method="get" data-listings-endpoint="/api/listings/filter">
         <div class="marketplace-filter-fields">
           <label for="marketplaceColor">Color
             <select id="marketplaceColor" name="color">
@@ -84,12 +84,29 @@ Start of Code w/ comments
           <label for="marketplaceCategory">Category
             <select id="marketplaceCategory" name="category">
               <option value="">All Categories</option>
+              <option value="shirts">Shirts</option>
+              <option value="coats_jackets">Coats &amp; Jackets</option>
+              <option value="bottoms">Bottoms</option>
+              <option value="accessories">Accessories</option>
+              <option value="other">Other</option>
             </select>
           </label>
           <label for="marketplaceStorefront">Storefront
             <select id="marketplaceStorefront" name="storefront">
               <option value="">All Storefronts</option>
             </select>
+          </label>
+          <label for="marketplaceDepartment">Department
+            <select id="marketplaceDepartment" name="department">
+              <option value="">All Departments</option>
+              <option value="mens">Men's</option>
+              <option value="womens">Women's</option>
+              <option value="unisex">Unisex</option>
+            </select>
+          </label>
+          <label for="marketplaceMerch" class="marketplace-merch-filter">
+            <input type="checkbox" id="marketplaceMerch" name="merch" value="1">
+            Hampton Merch
           </label>
         </div>
         <p id="marketplaceFilterOptionsStatus" role="status"></p>

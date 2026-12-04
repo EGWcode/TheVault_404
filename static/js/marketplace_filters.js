@@ -1,11 +1,11 @@
-/* Iteration 5 marketplace filter panel */
+/* Iteration 5 marketplace filter panel - Noah Green*/
 (() => {
   const form = document.getElementById('marketplaceFilters');
   const storeGrid = document.getElementById('storefrontGrid');
   const results = document.getElementById('marketplaceFilterResults');
   if (!form || !results) return;
 
-  const names = ['color', 'category', 'storefront'];
+  const names = ['color', 'category', 'storefront', 'department', 'merch'];
   const fields = Object.fromEntries(names.map(name => [name, form.elements.namedItem(name)]));
   const status = document.getElementById('marketplaceFilterStatus');
   const grid = document.getElementById('marketplaceFilterGrid');
@@ -22,22 +22,19 @@
   function restoreSelections() {
     names.forEach(name => {
       const value = url.searchParams.get(name) || '';
+      if (name === 'merch') {
+        fields[name].checked = value === '1';
+        return;
+      }
       if (value) {
         const option = Array.from(fields[name].options).find(item => item.value.toLowerCase() === value.toLowerCase());
         if (option) fields[name].value = option.value;
-        else {
+        else if (name === 'storefront') {
           fields[name].add(new Option(value, value));
           fields[name].value = value;
-        }
+        } else fields[name].value = '';
       } else fields[name].value = '';
     });
-  }
-
-  function categories(raw) {
-    if (Array.isArray(raw)) return raw;
-    if (typeof raw !== 'string') return [];
-    try { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) return parsed; } catch (_) {}
-    return raw.split(',').map(value => value.trim()).filter(Boolean);
   }
 
   async function loadStorefrontOptions() {
@@ -54,7 +51,6 @@
           if (existing) existing.textContent = store.brand_name || store.name || String(id);
           else addOption(fields.storefront, id, store.brand_name || store.name || id);
         }
-        categories(store.categories).forEach(category => addOption(fields.category, category));
       });
     } catch (_) {
       document.getElementById('marketplaceFilterOptionsStatus').textContent = 'Some filter options could not be loaded. Try refreshing the page.';
@@ -64,7 +60,8 @@
   function updateURL(clear = false) {
     const next = new URL(window.location.href);
     names.forEach(name => {
-      const value = clear ? '' : fields[name].value;
+      const field = fields[name];
+      const value = clear ? '' : (field.type === 'checkbox' ? (field.checked ? field.value : '') : field.value);
       if (value) next.searchParams.set(name, value);
       else next.searchParams.delete(name);
     });
@@ -104,7 +101,8 @@
   async function loadFilteredListings() {
     const query = new URLSearchParams();
     names.forEach(name => {
-      const value = url.searchParams.get(name);
+      const field = fields[name];
+      const value = field.type === 'checkbox' ? (field.checked ? field.value : '') : field.value;
       if (value) query.set(name, value);
     });
     if (!query.size) return;
