@@ -3,12 +3,17 @@
 # Account routes: log in, sign up, forgot username, admin log in and log out, plus the shopping bag (cart) routes.
 # app.py registers this with url_prefix='/auth', so every route here starts with /auth (e.g. /auth/login).
 #
+# Forgot password and reset password routes by Sidney Cerami (11/9/2026), merged 12/3/2026.
+#
 # Updated by Nicco Hill - 12/2/2026: same routes and same rules, reorganized so each route reads top to bottom.
 #   - SQL moved out: cart work is in services/cart_service.py, user lookups are in AuthService.
 #   - Email sending moved to utils/email_sender.py.
 #   - Normal and admin log in share _start_session(), so they can't drift apart.
 #   - Removing a bag item now matches the listing id instead of its name.
 
+import hashlib
+import os
+import secrets
 import time
 
 from flask import Blueprint, request, session, redirect, url_for, render_template, flash, jsonify
@@ -17,6 +22,7 @@ from config.db import get_connection
 from services.auth_services import AuthService
 from services.cart_service import CartError, add_item, remove_item
 from utils.email_sender import email_is_configured, send_email
+from utils.auth_utils import hash_password
 
 # Login attempt protection - Nicholas Smith 10/25/2026
 # 3 wrong passwords lock the username for 60 seconds.
@@ -226,6 +232,131 @@ def forgot_username():
         flash(TRY_AGAIN_LATER, "error")
 
     return render_template('forgot_username.html')
+
+
+# ---------- Forgot password ----------
+# Created by Sidney Cerami 11/9/2026. Emails a one-time reset link that expires in 30 minutes.
+# Only a SHA-256 hash of the token is stored, so a leaked database row can't be used as a link.
+# The link starts with APP_BASE_URL from .env so it points at the deployed site (Sidney Cerami 12/2/2026).
+@auth_bp.route('/forgot-password', methods=['GET', 'POST'])
+def forgot_password():
+    if request.method != 'POST':
+        return render_template('forgot_password.html')
+
+    email = (request.form.get('email') or '').strip()
+    if not email:
+        flash("Enter the email address associated with your account.", "error")
+        return render_template('forgot_password.html')
+
+    base_url = (os.getenv("APP_BASE_URL") or "").strip().rstrip("/")
+    if not email_is_configured() or not base_url:
+        print("Forgot-password error: SMTP settings or APP_BASE_URL are not configured.")
+        flash(TRY_AGAIN_LATER, "error")
+        return render_template('forgot_password.html')
+
+    conn = get_connection()
+    if conn is None:
+        flash(TRY_AGAIN_LATER, "error")
+        return render_template('forgot_password.html')
+
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT id FROM users WHERE LOWER(email) = LOWER(%s)", (email,))
+        user = cur.fetchone()
+
+        if user:
+            user_id = user[0]
+            token = secrets.token_urlsafe(32)
+            token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+            # One live link per account: remove older ones, then save the new one
+            cur.execute("DELETE FROM password_resets WHERE user_id = %s", (user_id,))
+            cur.execute(
+                "INSERT INTO password_resets (user_id, reset_token, expires_at) "
+                "VALUES (%s, %s, NOW() + INTERVAL '30 minutes')",
+                (user_id, token_hash),
+            )
+
+            reset_link = base_url + url_for('auth.reset_password', token=token)
+            send_email(
+                to=email,
+                subject="Reset your Pirate Cove password",
+                body=(
+                    "We received a request to reset your Pirate Cove password.\n\n"
+                    f"Use the link below to create a new password:\n{reset_link}\n\n"
+                    "This link expires in 30 minutes and can only be used once.\n\n"
+                    "If you did not request a password reset, you can ignore this email."
+                ),
+            )
+            # Saved only after the email went out, so a failed send leaves no working link
+            conn.commit()
+        cur.close()
+
+        # Same message whether or not the email has an account
+        flash("If an account matches that email, a password reset link has been sent.", "success")
+    except Exception as e:
+        conn.rollback()
+        print(f"Forgot-password error: {e}")
+        flash(TRY_AGAIN_LATER, "error")
+    finally:
+        conn.close()
+
+    return render_template('forgot_password.html')
+
+
+# ---------- Reset password ----------
+# Created by Sidney Cerami 11/9/2026. Opened from the emailed link; sets a new password once.
+@auth_bp.route('/reset-password/<token>', methods=['GET', 'POST'])
+def reset_password(token):
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+
+    conn = get_connection()
+    if conn is None:
+        flash("Something went wrong. Please try again later.", "error")
+        return redirect(url_for('auth.forgot_password'))
+
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT user_id FROM password_resets WHERE reset_token = %s AND expires_at > NOW()",
+            (token_hash,),
+        )
+        reset_record = cur.fetchone()
+        if not reset_record:
+            flash("This password reset link is invalid or has expired.", "error")
+            return redirect(url_for('auth.forgot_password'))
+
+        if request.method != 'POST':
+            return render_template('reset_password.html', token=token)
+
+        new_password = request.form.get('password') or ''
+        confirm_password = request.form.get('confirm_password') or ''
+        if new_password != confirm_password:
+            flash("Your passwords do not match.", "error")
+            return render_template('reset_password.html', token=token)
+        if not service.validate_password(new_password):
+            flash(
+                "Password must be at least 8 characters and include an uppercase "
+                "letter, a lowercase letter, a number, and a symbol.",
+                "error",
+            )
+            return render_template('reset_password.html', token=token)
+
+        user_id = reset_record[0]
+        cur.execute("UPDATE users SET password = %s WHERE id = %s", (hash_password(new_password), user_id))
+        # Used links stop working: remove every reset link for this account
+        cur.execute("DELETE FROM password_resets WHERE user_id = %s", (user_id,))
+        conn.commit()
+
+        flash("Your password has been reset successfully. Please log in.", "success")
+        return redirect(url_for('auth.login'))
+    except Exception as e:
+        conn.rollback()
+        print(f"Reset-password error: {e}")
+        flash("We couldn't reset your password. Please try again.", "error")
+        return redirect(url_for('auth.forgot_password'))
+    finally:
+        conn.close()
 
 
 # ---------- Pages that need a logged-in user ----------

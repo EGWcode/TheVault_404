@@ -139,8 +139,10 @@ a:hover { color: var(--white); }
 
 .show-password input[type="checkbox"] {
     width: auto;
+    padding: 0;
     margin: 0;
     cursor: pointer;
+    accent-color: var(--ice);
 }
     </style>
 </head>
@@ -253,6 +255,7 @@ a:hover { color: var(--white); }
       <!-- Links to the other account pages and back to the portal. Forgot Username added by Sidney Cerami -->
       <div class="auth-links">
         <a href="{{ url_for('auth.forgot_username') }}">Forgot Username?</a>
+        <a href="{{ url_for('auth.forgot_password') }}">Forgot Password?</a> <!-- Added by Sidney Cerami 11/9/2026 -->
         <a href="{{ url_for('index') }}">← Back to portal</a>
         <a href="{{ url_for('auth.signup') }}">New here? Sign up</a>
       </div>
