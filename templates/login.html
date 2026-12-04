@@ -18,9 +18,9 @@
 /* ===== Theme: same tokens as the portal page (Nicco Hill) ===== */
 /* Color + font variables. Everything below uses var(--name), so changing a value here updates the whole page */
 :root {
-    --navy: #06163A;        /* page background */
-    --hampton-blue: #0033A0;
-    --deep-blue: #0B2A7A;
+    --navy: #1A146A;        /* page background */
+    --hampton-blue: #1C1A6E;
+    --deep-blue: #16409E;
     --ice: #BFD4FF;         /* accent text, dotted rings */
     --mist: #DCE6FF;        /* soft text */
     --off-white: #F7F9FF;
@@ -44,7 +44,14 @@ a:hover { color: var(--white); }
 
 /* ===== Page shell with blueprint grid ===== */
 /* Full-height column. The two faint 1px line gradients repeat every 48px to draw the blueprint grid */
-.portal { min-height: 100vh; display: flex; flex-direction: column; background-color: var(--navy); color: var(--off-white); font-family: var(--font-body); }
+.portal {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(to bottom, #1176ff 0%, #1a146a 100%);
+    color: var(--off-white);
+    font-family: var(--font-body);
+}
 
 /* ===== Header: logo + tagline (logo links back to the portal) ===== */
 /* Logo on the left, tagline on the right; wraps onto two lines on small screens */
@@ -154,7 +161,7 @@ a:hover { color: var(--white); }
     <!-- Moving waves and ship from the portal, back to front: (id, height, swell, wavelength, color). The ship sails between the far and mid waves -->
     {# The loop draws 3 wave SVGs. Each path starts at height y, curves up by swell, then T repeats that curve
        every step px across 2880px (twice the screen width) and fills down to the bottom (V320 H0Z) #}
-    {% for id, y, swell, step, color in [('wave-far', 110, 30, 180, '#0A2468'), ('wave-mid', 180, 30, 240, '#0B2C85'), ('wave-front', 250, 25, 144, '#0033A0')] %}
+    {% for id, y, swell, step, color in [('wave-far', 110, 30, 180, '#16409E'), ('wave-mid', 180, 30, 240, '#243B9B'), ('wave-front', 250, 25, 144, '#1A146A')] %}
     <svg aria-hidden="true" viewBox="0 0 2880 320" preserveAspectRatio="none" class="wave" id="{{ id }}">
       <path d="M0 {{ y }} Q{{ step // 2 }} {{ y - swell }} {{ step }} {{ y }}{% for x in range(step * 2, 2881, step) %} T{{ x }} {{ y }}{% endfor %} V320 H0Z" fill="{{ color }}"></path>
     </svg>
@@ -179,14 +186,39 @@ a:hover { color: var(--white); }
       <div class="auth-head">
         <!-- Vault door icon. aria-hidden means screen readers skip it (it's decoration).
              The loop makes 8 spokes, one every 45 degrees; --r tells the CSS how far to rotate each one -->
-        <div aria-hidden="true" class="vault-door">
-          <div class="vault-ring"></div>
-          <div class="vault-face"></div>
-          <div class="vault-wheel">
-            {% for deg in range(0, 360, 45) %}<div class="vault-spoke" style="--r: {{ deg }}deg"></div>{% endfor %}
-          </div>
-          <div class="vault-hub"><div class="vault-hub-dot"></div></div>
-        </div>
+        <!-- Treasure chest logo - Noah Green 12/3/26 -->
+      <div aria-hidden="true" class="vault-door">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+
+          <circle cx="50" cy="50" r="46"
+            fill="none" stroke="var(--ice)"
+            stroke-width="2.5" stroke-dasharray="3 3"/>
+
+          <g fill="none" stroke="white" stroke-width="3.5"
+            stroke-linejoin="round" stroke-linecap="round">
+
+            <!-- Treasure chest lid -->
+            <path d="M25 47 Q25 30 38 30 H62 Q75 30 75 47 Z"/>
+
+            <!-- Treasure chest base -->
+            <path d="M27 47 L30 69 Q30 73 35 73 H65
+                    Q70 73 70 69 L73 47"/>
+
+            <!-- Chest details -->
+            <path d="M36 31 L33 46 M64 31 L67 46"/>
+            <path d="M25 54 H44 M56 54 H73"/>
+
+            <!-- Lock -->
+            <rect x="44" y="44" width="12" height="15"
+              rx="2" fill="var(--hampton-blue)"/>
+            <path d="M50 49 V54"/>
+
+            <!-- Shine -->
+            <path d="M50 15 V22 M34 19 L38 24 M66 19 L62 24"/>
+
+          </g>
+        </svg>
+      </div>
         <p class="auth-kicker">Welcome back</p>
         <h1 class="auth-title">LOG IN</h1>
       </div>
