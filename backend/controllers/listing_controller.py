@@ -23,6 +23,7 @@ from flask import Blueprint, request, jsonify
 from services.listing_form import ListingFormError, read_listing_form, stock_for_size
 from services.listing_service import (
     create_listing_service,
+    get_filtered_listings_service,
     get_listing_by_id_service,
     get_listings_for_storefront_service,
     get_listings_for_storefront_with_options_service,
@@ -117,6 +118,21 @@ def _attach_sizes(user, listing_id, listing_data, size_quantities):
 
 
 # ---------- Listings ----------
+
+@listing_bp.get("/listings")
+def filter_listings_route():
+    try:
+        return jsonify(get_filtered_listings_service(
+            category=request.args.get("category"),
+            storefront=request.args.get("storefront"),
+        )), 200
+    except ValueError as problem:
+        return jsonify({"error": str(problem)}), 400
+    except ConnectionError:
+        return jsonify({"error": "Database unavailable."}), 503
+    except Exception:
+        return jsonify({"error": "Unable to load listings."}), 500
+
 
 # POST /api/storefronts/<storefront_id>/listings  (create from JSON; owner or admin)
 @listing_bp.post("/storefronts/<int:storefront_id>/listings")
