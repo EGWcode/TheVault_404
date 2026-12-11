@@ -27,6 +27,5 @@ def filter_listings():
 def filter_options():
     return jsonify({
         "categories": filter_service.CATEGORIES,
-        "colors": filter_service.COLORS,
         "departments": filter_service.DEPARTMENTS,
     }), 200

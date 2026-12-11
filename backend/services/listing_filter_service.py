@@ -54,9 +54,6 @@ def parse_filters(args):
     if categories:
         filters["category"] = categories
 
-    colors = _check_all(_get_values(args, "color"), COLORS, "color")
-    if colors:
-        filters["color"] = colors
 
     departments = _check_all(_get_values(args, "department"), DEPARTMENTS, "department")
     if departments:
@@ -96,7 +93,7 @@ def build_filter_query(filters):
     params = []
 
     # Add one condition per picked filter.
-    for key, column in (("category", "l.category"), ("color", "l.color"),
+    for key, column in (("category", "l.category"),
                         ("department", "l.department"), ("storefront_id", "l.storefront_id")):
         if key in filters:
             conditions.append(column + " = ANY(%s)")
