@@ -91,6 +91,36 @@ def create_listing(
     }
 
 
+def get_filtered_listings(category=None, storefront=None):
+    """Public marketplace results; category refers to existing storefront categories."""
+    conditions = ["s.is_active = TRUE", "l.status IN ('ACTIVE', 'SOLD_OUT')"]
+    params = []
+    if category:
+        conditions.append("%s = ANY(string_to_array(LOWER(COALESCE(s.categories, '')), ','))")
+        params.append(category.strip().lower())
+    if storefront is not None:
+        conditions.append("l.storefront_id = %s")
+        params.append(storefront)
+    query = """
+        SELECT l.id, l.storefront_id, l.title, l.price, l.status,
+               s.brand_name, li.image_url
+        FROM listings l
+        JOIN storefronts s ON s.id = l.storefront_id
+        LEFT JOIN listing_images li ON li.listing_id = l.id AND li.is_primary = TRUE
+        WHERE """ + " AND ".join(conditions) + " ORDER BY l.created_at DESC, l.id DESC"
+    conn = get_connection()
+    if conn is None:
+        raise ConnectionError("Database unavailable.")
+    try:
+        with conn.cursor() as cur:
+            cur.execute(query, tuple(params))
+            return [dict(id=r[0], storefront_id=r[1], title=r[2], price=float(r[3]),
+                         status=r[4], brand_name=r[5], image_url=r[6])
+                    for r in cur.fetchall()]
+    finally:
+        conn.close()
+
+
 def get_listing_by_id(listing_id):
     """
     Retrieves a listing by its PK (id).

@@ -5,7 +5,7 @@
   const results = document.getElementById('marketplaceFilterResults');
   if (!form || !results) return;
 
-  const names = ['color', 'category', 'storefront', 'department', 'merch'];
+  const names = ['category', 'storefront', 'department', 'merch'];
   const fields = Object.fromEntries(names.map(name => [name, form.elements.namedItem(name)]));
   const status = document.getElementById('marketplaceFilterStatus');
   const grid = document.getElementById('marketplaceFilterGrid');
@@ -65,6 +65,7 @@
       if (value) next.searchParams.set(name, value);
       else next.searchParams.delete(name);
     });
+    next.searchParams.delete('color');
     next.searchParams.delete('page');
     window.location.assign(next.href);
   }

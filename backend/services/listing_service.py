@@ -34,6 +34,7 @@ import json
 
 from models.listing_model import (
     create_listing,
+    get_filtered_listings,
     get_listing_by_id,
     get_listings_by_storefront_id,
     update_listing,
@@ -206,6 +207,19 @@ def create_listing_service(current_user, storefront_id, data):
         status=status,
         is_made_to_order=is_made_to_order
     )
+
+
+def get_filtered_listings_service(category=None, storefront=None):
+    if storefront:
+        try:
+            storefront = int(storefront)
+        except (TypeError, ValueError):
+            raise ValueError("Invalid storefront ID.")
+        if not 0 < storefront <= 2147483647:
+            raise ValueError("Invalid storefront ID.")
+    else:
+        storefront = None
+    return get_filtered_listings(category, storefront)
 
 
 def get_listing_by_id_service(listing_id):
